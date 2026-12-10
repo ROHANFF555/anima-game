@@ -2607,7 +2607,8 @@ document.body.classList.remove('in-fight');
   window.addEventListener('keydown', once, true);
 })();
 
-if(inIframe()){
+var _hosted = /(?:\?|&)hosted=1/.test((window.location && window.location.search) || '');
+if(inIframe() && !_hosted){
   var _en = document.getElementById('embed-note'); if(_en) _en.style.display = 'block';
   var _sb = document.getElementById('standalone-btn'); if(_sb) _sb.addEventListener('click', function(){ ac(); sfx.click(); openInNewTab(); });
 }
