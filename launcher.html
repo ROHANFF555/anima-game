@@ -4,64 +4,129 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#070c14">
-<title>ANIMA KONOHA 3D</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>ANIMA KONOHA 3D — ফুলস্ক্রিন ভিলেজ ব্যাটল</title>
 <style>
-  *{margin:0;padding:0;box-sizing:border-box}
-  html,body{height:100%;overflow:hidden;background:radial-gradient(ellipse at 50% 20%,#16324f 0%,#0a1320 55%,#04070c 100%);font-family:'Hind Siliguri',system-ui,sans-serif;color:#eaf4ff}
-  #splash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;cursor:pointer}
-  .logo{font-family:'Orbitron',system-ui,sans-serif;font-weight:800;letter-spacing:2px;font-size:clamp(24px,6vw,44px);background:linear-gradient(100deg,#ffe27a,#ff7b1c 40%,#ff5b8a 60%,#7df9ff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 18px rgba(255,140,40,.45))}
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;overflow:hidden;background:radial-gradient(ellipse at 50% 18%,#16324f 0%,#0a1320 55%,#04070c 100%);font-family:'Hind Siliguri',system-ui,-apple-system,sans-serif;color:#eaf4ff}
+  #splash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px;cursor:pointer;z-index:5}
+  .logo{font-family:'Orbitron',system-ui,sans-serif;font-weight:800;letter-spacing:2px;font-size:clamp(24px,6vw,44px);line-height:1.1;
+    background:linear-gradient(100deg,#ffe27a,#ff7b1c 40%,#ff5b8a 60%,#7df9ff);-webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 4px 18px rgba(255,140,40,.45))}
   .sub{color:#9fd8ff;font-size:14px}
-  .hint{margin-top:6px;font-size:13px;color:#ffd93b;font-weight:700}
-  .small{font-size:11px;color:#7692ad;line-height:1.7;max-width:360px}
-  #frame{position:fixed;inset:0;border:0;width:100vw;height:100vh;height:100dvh;display:none;background:#0a1020}
-  #splash.hide{display:none}
+  .btn{font-family:'Hind Siliguri',sans-serif;font-weight:700;font-size:17px;padding:14px 30px;border:none;border-radius:14px;cursor:pointer;
+    background:linear-gradient(180deg,#ffd93b,#ff7b1c);color:#2a1500;box-shadow:0 5px 0 #a34d00,0 0 34px rgba(255,150,30,.5);transition:transform .12s}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 #a34d00}
+  .status{font-size:13px;color:#ffd93b;font-weight:700;min-height:20px}
+  .small{font-size:11px;color:#7692ad;line-height:1.8;max-width:380px}
+  .small b{color:#9fd8ff}
+  #frame{position:fixed;inset:0;border:0;width:100vw;height:100vh;height:100dvh;display:none;background:#0a1020;z-index:4}
+  #err{display:none;color:#ff9a7a;font-size:13px;max-width:400px;line-height:1.7}
+  #err a{color:#7df9ff}
 </style>
 </head>
 <body>
 <div id="splash">
   <div class="logo">ANIMA KONOHA 3D</div>
   <div class="sub">🍃 ভিলেজ ব্যাটল — ওপেন ওয়ার্ল্ড 🍃</div>
-  <div class="hint" id="hint">⛶ শুরু করতে স্ক্রিনে ট্যাপ/ক্লিক করো</div>
-  <div class="small">W A S D চলা · J আক্রমণ · F ড্যাশ · B ব্লক · Q/E/R স্কিল · P পজ</div>
+  <button class="btn" id="go">⛶ ফুলস্ক্রিনে খেলো</button>
+  <div class="status" id="status">স্ক্রিন জুড়ে ফুলস্ক্রিনে খেলা শুরু হবে</div>
+  <div class="small">কন্ট্রোল: <b>W A S D</b> চলা · <b>J</b> আক্রমণ · <b>F</b> ড্যাশ · <b>B</b> ব্লক · <b>Q / E / R</b> স্কিল · <b>P</b> পজ · <b>ESC</b> ফুলস্ক্রিন থেকে বের হওয়া</div>
+  <div id="err"></div>
 </div>
-<iframe id="frame" allow="fullscreen; autoplay; gamepad" allowfullscreen title="ANIMA KONOHA 3D"></iframe>
+<iframe id="frame" allow="fullscreen; autoplay; gamepad; xr-spatial-tracking" allowfullscreen title="ANIMA KONOHA 3D"></iframe>
 <script>
 (function(){
   'use strict';
   var splash = document.getElementById('splash');
-  var frame = document.getElementById('frame');
-  var hint = document.getElementById('hint');
-  var FS = ['requestFullscreen','webkitRequestFullscreen','mozRequestFullScreen','msRequestFullscreen'];
+  var frame  = document.getElementById('frame');
+  var statusEl = document.getElementById('status');
+  var errEl  = document.getElementById('err');
+  var goBtn  = document.getElementById('go');
 
-  function isFs(){
-    return !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement);
+  /* The game always comes fresh from the repo, so every push is live here without redeploying. */
+  var REPO_BRANCH = 'arena/2603c64a-anima-game';
+  var SOURCES = [
+    'https://raw.githubusercontent.com/ROHANFF555/anima-game/' + REPO_BRANCH + '/index.html',
+    'https://cdn.jsdelivr.net/gh/ROHANFF555/anima-game@' + REPO_BRANCH + '/index.html'
+  ];
+
+  function say(m){ statusEl.textContent = m || ''; }
+  function fail(m){
+    errEl.style.display = 'block';
+    errEl.innerHTML = m;
+    say('');
   }
+
+  var FS = ['requestFullscreen','webkitRequestFullscreen','mozRequestFullScreen','msRequestFullscreen'];
+  function isFs(){ return !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement); }
   function goFullscreen(){
     if(isFs()) return;
-    var req = null;
-    for(var i=0;i<FS.length;i++){ if(document.documentElement[FS[i]]){ req = document.documentElement[FS[i]]; break; } }
+    var d = document.documentElement, req = null;
+    for(var i=0;i<FS.length;i++){ if(d[FS[i]]){ req = d[FS[i]]; break; } }
     if(!req) return;
-    try{ var p = req.call(document.documentElement, { navigationUI: 'hide' }); if(p && p.catch) p.catch(function(){}); }catch(e){}
-    try{ lockLandscape(); }catch(e){}
-  }
-  function lockLandscape(){
+    try{
+      var p = req.call(d, { navigationUI: 'hide' });
+      if(p && p.catch) p.catch(function(){});
+    }catch(e){}
     try{
       if(screen && screen.orientation && screen.orientation.lock){
         var lp = screen.orientation.lock('landscape'); if(lp && lp.catch) lp.catch(function(){});
       }
     }catch(e){}
   }
-  function start(){
-    if(frame.getAttribute('src')) return;
-    goFullscreen();               // this click is a genuine user gesture
-    frame.setAttribute('src', 'index.html?hosted=1&autofs=1');
-    frame.style.display = 'block';
-    splash.classList.add('hide');
+
+  /* inside this launcher the game is already fullscreen, so hide the game's own "you are embedded" nag */
+  function prepare(html){
+    try{
+      html = html.replace('if(inIframe() && !_hosted){', 'if(false){');
+    }catch(e){}
+    return html;
   }
+
+  function loadFrom(idx){
+    if(idx >= SOURCES.length){
+      fail('গেম লোড করা যায়নি। ইন্টারনেট কানেকশন দেখে আবার চেষ্টা করুন, অথবা সরাসরি খুলুন: '
+        + '<a href="' + SOURCES[0] + '" target="_blank" rel="noopener">গেমের ফাইল</a>');
+      goBtn.disabled = false;
+      return;
+    }
+    var url = SOURCES[idx] + '?cb=' + Date.now();
+    say('গেম লোড হচ্ছে… (' + (idx+1) + '/' + SOURCES.length + ')');
+    fetch(url, { cache: 'no-store' }).then(function(r){
+      if(!r.ok) throw new Error('HTTP ' + r.status);
+      return r.text();
+    }).then(function(html){
+      if(!html || html.length < 5000) throw new Error('too small');
+      frame.srcdoc = prepare(html);
+      frame.style.display = 'block';
+      splash.style.display = 'none';
+      setTimeout(function(){
+        try{ if(!isFs()) goFullscreen(); }catch(e){}
+      }, 150);
+    }).catch(function(){ loadFrom(idx + 1); });
+  }
+
+  var started = false;
+  function start(){
+    if(started) return;
+    started = true;
+    goBtn.disabled = true;
+    goFullscreen();          /* a real user gesture — this is the call browsers allow */
+    say('গেম লোড হচ্ছে…');
+    setTimeout(function(){ loadFrom(0); }, 60);
+  }
+
+  goBtn.addEventListener('click', function(e){ e.stopPropagation(); start(); });
   splash.addEventListener('click', start);
-  splash.addEventListener('touchstart', function(e){ start(); }, {passive:true});
-  window.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ start(); } });
-  document.addEventListener('fullscreenchange', function(){ if(!frame.getAttribute('src')) hint.textContent = isFs() ? '⛶ এখনই খেলা শুরু হচ্ছে…' : '⛶ শুরু করতে ট্যাপ করো'; });
+  splash.addEventListener('touchstart', function(){ start(); }, { passive: true });
+  window.addEventListener('keydown', function(e){
+    if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); start(); }
+  });
+  document.addEventListener('fullscreenchange', function(){
+    if(!started) say('স্ক্রিন জুড়ে ফুলস্ক্রিনে খেলা শুরু হবে');
+  });
 })();
 </script>
 </body>
