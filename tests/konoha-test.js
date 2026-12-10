@@ -105,7 +105,7 @@ function ctxStub() {
 const elements = {};
 function makeEl(id) {
   return { id, style: { setProperty() {} }, textContent: '', innerHTML: '', offsetWidth: 0, width: 150, height: 150,
-    classList: { add() {}, remove() {}, toggle() {} }, _handlers: {},
+    classList: { add() {}, remove() {}, toggle() {}, contains() { return false; } }, _handlers: {},
     addEventListener(t, fn) { (this._handlers[t] = this._handlers[t] || []).push(fn); },
     setPointerCapture() {}, appendChild() {}, remove() {}, setAttribute() {}, querySelectorAll() { return []; },
     getContext() { return ctxStub(); }, getBoundingClientRect() { return { left: 0, top: 0, width: 128, height: 128 }; },
@@ -223,6 +223,11 @@ try {
   check('new-tab toast shown', /নতুন ট্যাবে/.test(elements['fs-toast'].textContent || ''));
   click('newtab-btn');
   check('explicit new-tab button works', sandbox.window._opened === 'http://preview.local/');
+  /* fullscreen CTA exists + toggles are wired without throwing */
+  check('fullscreen CTA present in menu', !!elements['fs-cta']);
+  click('fs-cta');
+  check('fullscreen keeps UI in sync', (elements['fs-cta'].textContent || '').indexOf('পূর্ণ স্ক্রিন') >= 0);
+  click('fs-btn-menu');
 
   /* back to menu */
   click('menu-btn');
