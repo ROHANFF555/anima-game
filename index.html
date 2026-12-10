@@ -2411,7 +2411,14 @@ function drawMinimap(){
 /* ============================== INPUT ============================== */
 var keys = {}, touchState = {};
 var runHeld = false;        /* hold-to-run button / Shift / touch RUN pad */
-var KEYMAP = { KeyW:'up', KeyA:'left', KeyS:'down', KeyD:'right', ArrowUp:'up', ArrowLeft:'left', ArrowDown:'down', ArrowRight:'right', Space:'jump', KeyJ:'attack', KeyB:'block', KeyF:'dash', KeyZ:'charge', KeyQ:'j1', KeyE:'j2', KeyR:'ult', ShiftLeft:'run', ShiftRight:'run' };
+/* on-screen pads only for touch devices; desktop uses WASD + Shift */
+var isTouchDevice = (function(){
+  try{
+    return ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) ||
+           (window.matchMedia && window.matchMedia('(pointer:coarse)').matches);
+  }catch(e){ return false; }
+})();
+var KEYMAP = { KeyW:'up', KeyA:'left', KeyS:'down', KeyD:'right', ArrowUp:'up', ArrowLeft:'left', ArrowDown:'down', ArrowRight:'right', Space:'jump', KeyJ:'attack', KeyB:'block', KeyF:'dash', KeyZ:'charge', KeyQ:'j1', KeyE:'j2', KeyR:'ult', ShiftLeft:'run', ShiftRight:'run', KeyX:'dash' };
 var clickAttack = false;
 window.addEventListener('keydown', function(e){
   var k = KEYMAP[e.code];
@@ -2604,6 +2611,10 @@ function startGame(){
   document.getElementById('p-portrait').textContent = player.def.emoji;
   document.body.classList.add('in-fight');
   hud.style.display = 'block';
+  var _joinA = document.getElementById('joy');
+  var _runA = document.getElementById('run-btn');
+  if(_joinA) _joinA.style.display = isTouchDevice ? '' : 'none';
+  if(_runA) _runA.style.display = isTouchDevice ? '' : 'none';
   document.getElementById('controls').style.display = 'block';
   document.getElementById('menu').style.display = 'none';
   document.getElementById('endpanel').style.display = 'none';

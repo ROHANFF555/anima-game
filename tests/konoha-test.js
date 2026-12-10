@@ -126,6 +126,10 @@ const winStub = { innerWidth: 1280, innerHeight: 720, devicePixelRatio: 1,
   open(url, target) { winStub._opened = url; return {}; },
   addEventListener(t, fn) { (winHandlers[t] = winHandlers[t] || []).push(fn); } };
 
+/* deterministic RNG: the random-input simulation must not flake between runs */
+let _seed = 1337;
+Math.random = function(){ _seed = (_seed * 1664525 + 1013904223) >>> 0; return _seed / 4294967296; };
+
 let rafCb = null;
 const timeoutQueue = [];
 const sandbox = { window: winStub, document: docStub, THREE: THREEStub, performance,
