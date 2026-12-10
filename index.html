@@ -137,6 +137,9 @@
   .diff-btn.sel { border-color:#ffb020; color:#ffd93b; box-shadow:0 0 14px rgba(255,176,32,.4); }
   .fight-btn { font-family:'Orbitron',sans-serif; font-size:clamp(18px,3vw,26px); font-weight:800; letter-spacing:3px; padding:12px 46px; border:none; border-radius:14px; background:linear-gradient(180deg,#ffd93b,#ff7b1c); color:#2a1500; cursor:pointer; box-shadow:0 6px 0 #a34d00, 0 0 34px rgba(255,150,30,.55); animation:fightPulse 1.5s ease-in-out infinite; }
   @keyframes fightPulse { 0%,100%{ box-shadow:0 6px 0 #a34d00,0 0 24px rgba(255,150,30,.4);} 50%{ box-shadow:0 6px 0 #a34d00,0 0 50px rgba(255,190,60,.8);} }
+  .standalone-btn { font-family:'Hind Siliguri'; font-weight:700; font-size:13px; padding:9px 18px; margin-top:2px; border-radius:10px; border:1.5px solid rgba(255,176,32,.75); background:rgba(60,40,10,.6); color:#ffd93b; cursor:pointer; box-shadow:0 0 18px rgba(255,150,30,.25); }
+  .standalone-btn:hover { background:rgba(90,60,15,.8); }
+  .embed-sub { font-size:10px; color:#9fd8ff; margin-top:4px; line-height:1.5; max-width:420px; }
   .fs-cta { margin-top:10px; font-family:'Hind Siliguri'; font-weight:700; font-size:13px; padding:8px 20px; border-radius:10px; border:1.5px solid rgba(125,249,255,.5); background:rgba(20,40,60,.55); color:#bff4ff; cursor:pointer; transition:background .15s, transform .15s; }
   .fs-cta:hover { background:rgba(30,70,95,.75); transform:translateY(-1px); }
   .fs-cta.on { border-color:rgba(255,176,32,.7); color:#ffd93b; }
@@ -248,6 +251,10 @@
     <div class="title">ANIMA KONOHA 3D</div>
     <div class="subtitle">🍃 ভিলেজ ব্যাটল — ওপেন ওয়ার্ল্ড 🍃</div>
     <div class="fan">নরটৌ-অনুপ্রাণিত ফ্যান-নির্মিত হোমেজ — কোনো অফিসিয়াল গেম নয়</div>
+    <div id="embed-note" style="display:none">
+      <button class="standalone-btn" id="standalone-btn">↗️ ফুলস্ক্রিনে খেলতে আলাদা ট্যাবে খোলো</button>
+      <div class="embed-sub">প্রিভিউ iframe-এর ভেতরে ব্রাউজার ফুলস্ক্রিন ব্লক করে — আলাদা ট্যাবেই সত্যিকারের ফুলস্ক্রিন মিলবে</div>
+    </div>
     <div class="cards" id="char-cards"></div>
     <div class="diff-row">
       <button class="diff-btn" data-diff="easy">সহজ</button>
@@ -2274,9 +2281,16 @@ function fsToast(msg){
   el.textContent = msg; el.classList.add('show');
   setTimeout(function(){ el.classList.remove('show'); }, 3400);
 }
+function inIframe(){
+  try{ return window.top !== window.self; }catch(e){ return true; }
+}
 function openInNewTab(){
   try{
     var url = (window.location && window.location.href) ? window.location.href : '';
+    /* inside a preview iframe: force the wrapper so the new tab is a real top-level page */
+    if(inIframe() && url.indexOf('open=1') < 0){
+      url += (url.indexOf('?') >= 0 ? '&' : '?') + 'open=1';
+    }
     var w = window.open(url, '_blank');
     if(w){ fsToast('নতুন ট্যাবে খুললাম — সেখানে ⛶ চাপুন!'); return true; }
     fsToast('পপ-আপ ব্লক — প্রিভিউয়ের নিজস্ব \"নতুন ট্যাবে খুলুন\" আইকনে চাপুন');
@@ -2285,6 +2299,12 @@ function openInNewTab(){
     fsToast('নতুন ট্যাব খোলা যায়নি — প্রিভিউর \"নতুন ট্যাবে খুলুন\" আইকন ব্যবহার করুন');
     return false;
   }
+}
+/* if we are embedded, browsers refuse fullscreen — explain exactly why, once */
+var _fsHintShown = false;
+function iframeFullscreenHint(){
+  if(_fsHintShown) return; _fsHintShown = true;
+  fsToast('⛶ এই প্রিভিউ iframe-এর ভেতরে ব্রাউজার ফুলস্ক্রিন দেয় না। উপরের ↗️ দিয়ে নতুন ট্যাবে খুলুন — সেখানে ⛶ কাজ করবে।');
 }
 var APP = document.getElementById('app');
 function fsElement(){ return document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement || null; }
@@ -2356,6 +2376,7 @@ function enterFullscreen(){
       return p.then(function(){ lockOrientation(); refreshLayout(); updateFsButtons(); return true; })
               .catch(function(err){
                 /* some embeds (iframes without allowfullscreen) reject even when the API exists */
+                if(inIframe()) iframeFullscreenHint();
                 pseudoFullscreen(true); lockOrientation(); refreshLayout(); updateFsButtons();
                 fsToast('এমবেড-এ ফুলস্ক্রিন আটকানো হলো — অ্যাপ স্ক্রিন জুড়ে খেলছি');
                 return false;
@@ -2571,6 +2592,25 @@ window.__konoha = {
 
 updateFsButtons();
 document.body.classList.remove('in-fight');
+
+/* ?autofs=1 (from launcher.html): browsers require a gesture, so arm a one-shot listener */
+(function(){
+  var wantsFs = /(?:\?|&)autofs=1/.test((window.location && window.location.search) || '');
+  if(!wantsFs) return;
+  if(!inIframe()) fsToast('⛶ স্ক্রিনে একবার ক্লিক/ট্যাপ করলেই ফুলস্ক্রিন হবে');
+  var once = function(){
+    window.removeEventListener('pointerdown', once, true);
+    window.removeEventListener('keydown', once, true);
+    try{ enterFullscreen(); }catch(e){}
+  };
+  window.addEventListener('pointerdown', once, true);
+  window.addEventListener('keydown', once, true);
+})();
+
+if(inIframe()){
+  var _en = document.getElementById('embed-note'); if(_en) _en.style.display = 'block';
+  var _sb = document.getElementById('standalone-btn'); if(_sb) _sb.addEventListener('click', function(){ ac(); sfx.click(); openInNewTab(); });
+}
 spawnMenuDemos();
 loop();
 })();

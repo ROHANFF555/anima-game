@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ANIMA KONOHA 3D — লঞ্চার</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { height:100%; }
+  body {
+    display:flex; align-items:center; justify-content:center; padding:24px;
+    background:radial-gradient(ellipse at 50% 0%, #1d3350 0%, #0a1220 55%, #05070e 100%);
+    font-family:'Hind Siliguri', system-ui, sans-serif; color:#eaf4ff; text-align:center;
+  }
+  .card { max-width:560px; width:100%; }
+  .logo {
+    font-family:'Orbitron', sans-serif; font-weight:800; letter-spacing:2px;
+    font-size:clamp(26px, 6vw, 46px);
+    background:linear-gradient(100deg,#ffe27a,#ff7b1c 40%,#ff5b8a 60%,#7df9ff);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    filter:drop-shadow(0 4px 18px rgba(255,140,40,.45));
+  }
+  .sub { margin-top:8px; color:#9fd8ff; font-size:15px; }
+  .g { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin:24px 0 10px; }
+  .btn {
+    font-family:'Hind Siliguri', sans-serif; font-weight:700; font-size:16px;
+    padding:13px 26px; border-radius:12px; border:none; cursor:pointer;
+    transition:transform .12s, box-shadow .12s, background .12s;
+  }
+  .btn:active { transform:translateY(2px); }
+  .primary {
+    background:linear-gradient(180deg,#ffd93b,#ff7b1c); color:#2a1500;
+    box-shadow:0 5px 0 #a34d00, 0 0 30px rgba(255,150,30,.45);
+  }
+  .primary:hover { box-shadow:0 5px 0 #a34d00, 0 0 46px rgba(255,190,60,.75); }
+  .ghost {
+    background:rgba(28,44,70,.65); color:#cfe6ff; border:1.5px solid rgba(255,255,255,.22);
+  }
+  .ghost:hover { border-color:#7df9ff; color:#eaffff; }
+  .note {
+    margin-top:16px; font-size:12.5px; line-height:1.75; color:#8fb4d4;
+    background:rgba(10,20,36,.55); border:1px solid rgba(125,249,255,.18);
+    border-radius:12px; padding:12px 14px; text-align:left;
+  }
+  .note b { color:#ffd93b; }
+  .note code { background:#14202f; color:#9fe6c0; padding:1px 6px; border-radius:5px; font-size:11.5px; }
+  .tips { margin-top:14px; font-size:11.5px; color:#7692ad; line-height:1.7; }
+  kbd {
+    background:#1c2b4a; border:1px solid #3a5a8c; border-bottom-width:2px;
+    border-radius:4px; padding:0 5px; font-size:10.5px; font-family:system-ui;
+  }
+  .status { margin-top:10px; font-size:12px; color:#9fe6c0; min-height:16px; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="logo">ANIMA KONOHA 3D</div>
+    <div class="sub">🍃 ভিলেজ ব্যাটল — ওপেন ওয়ার্ল্ড 🍃</div>
+
+    <div class="g">
+      <button class="btn primary" id="play-fs">⛶ ফুলস্ক্রিনে খেলো</button>
+      <button class="btn ghost" id="play-window">🪟 উইন্ডোতে খেলো</button>
+    </div>
+    <div class="status" id="status"></div>
+
+    <div class="note">
+      <b>কেন এই লঞ্চার পেজ?</b> প্রিভিউ/এমবেডের <code>&lt;iframe&gt;</code>-এর ভেতরে ব্রাউজার
+      Fullscreen API ব্লক করে দেয়। এই পেজটা সত্যিকারের টপ-লেভেল পেজ, তাই
+      <code>requestFullscreen()</code> এখানে কাজ করে — এক ক্লিকেই OS-লেভেল ফুলস্ক্রিন।
+      গেমের ভেতরের ⛶ বাটন, <kbd>ESC</kbd> বা <kbd>P</kbd> দিয়ে পজ/বের হওয়া সবই স্বাভাবিকভাবে চলবে।
+    </div>
+
+    <div class="tips">
+      গেম আলাদা ট্যাবে খুলবে। ওখানে <kbd>Ctrl</kbd>+<kbd>F</kbd> বা ⛶ চেপেও ফুলস্ক্রিন টগল করা যায়।
+    </div>
+  </div>
+
+<script>
+(function(){
+  'use strict';
+  var statusEl = document.getElementById('status');
+  var GAME = 'index.html';
+
+  function say(msg){ statusEl.textContent = msg || ''; }
+
+  function launch(fullscreenFirst){
+    var w = null;
+    try{ w = window.open(GAME, '_blank', 'noopener'); }catch(e){}
+    if(!w){
+      say('পপ-আপ ব্লকড — Allow pop-ups করুন, অথবা সরাসরি index.html খুলুন।');
+      return;
+    }
+    if(!fullscreenFirst) { say('গেম নতুন ট্যাবে খোলা হয়েছে ✓'); return; }
+
+    /* focus the new tab, then start the game with auto-fullscreen intent.
+       The game retries requestFullscreen on the first user gesture (first click/key). */
+    try{ w.focus(); }catch(e){}
+    try{
+      w.location.href = GAME + '?autofs=1';
+    }catch(e){ /* cross-origin is not an issue for same-origin files */ }
+    say('গেম ফুলস্ক্রিন মোডে খুলছে… স্ক্রিনে একবার ক্লিক করলেই ফুলস্ক্রিন হয়ে যাবে ✓');
+  }
+
+  document.getElementById('play-fs').addEventListener('click', function(){ launch(true); });
+  document.getElementById('play-window').addEventListener('click', function(){ launch(false); });
+
+  /* If somebody opened the launcher directly with the game already embedded elsewhere,
+     pressing Enter/Space is the same as the primary action. */
+  window.addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){ launch(true); }
+  });
+})();
+</script>
+</body>
+</html>

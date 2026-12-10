@@ -1,0 +1,21 @@
+# GitHub Actions → নিজের সার্ভারে rsync/SSH ডিপ্লয় (প্রতিবার push-এ)
+# সেটিংস → Secrets এ ঢোকান: SSH_HOST, SSH_USER, SSH_KEY (private key), SSH_PATH (যেমন /var/www/anima)
+name: Deploy to my server
+on:
+  push:
+    branches: [ arena/2603c64a-anima-game, main ]
+  workflow_dispatch:
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Push files over SSH
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          source: "index.html,launcher.html,play.html,stickman-fighter-3d.html"
+          target: ${{ secrets.SSH_PATH }}
+          overwrite: true
