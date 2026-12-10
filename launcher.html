@@ -87,6 +87,14 @@
 
   function loadFrom(idx){
     if(idx >= SOURCES.length){
+      /* last resort: let the browser load the raw file straight into the fullscreen iframe */
+      try{
+        frame.removeAttribute('srcdoc');
+        frame.src = SOURCES[0];
+        frame.style.display = 'block';
+        splash.style.display = 'none';
+        return;
+      }catch(e){}
       fail('গেম লোড করা যায়নি। ইন্টারনেট কানেকশন দেখে আবার চেষ্টা করুন, অথবা সরাসরি খুলুন: '
         + '<a href="' + SOURCES[0] + '" target="_blank" rel="noopener">গেমের ফাইল</a>');
       goBtn.disabled = false;
