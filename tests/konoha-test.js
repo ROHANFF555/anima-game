@@ -186,9 +186,14 @@ try {
 
   /* deterministic knockback/position: player takes a hit, ki rises (avoid block + ensure survival) */
   K.player.hp = 100; K.player.state = 'idle'; K.player.invulnT = 0; K.player.facing = 0; /* facing away: no block */
+  K.player.hitChainT = 0; /* first hit of an exchange: full damage */
   const phpBefore = K.player.hp, pkiBefore = K.player.ki;
   K.hurt(K.player, 15, 0, 2, false, b0);
-  check('player can be damaged + gains ki', K.player.hp === phpBefore - 15 && K.player.ki >= pkiBefore);
+  check('player can be damaged + gains ki', K.player.hp === phpBefore - Math.round(15*0.72) && K.player.ki >= pkiBefore);
+  /* anti-stunlock: an immediate follow-up hit is heavily softened and cannot reset stun */
+  const hp2 = K.player.hp;
+  K.hurt(K.player, 15, 0, 2, false, b0);
+  check('chained hit is softened (no stun-lock)', K.player.hp === hp2 - Math.round(15*0.35));
 
   /* force-win: KO everyone */
   K.bots.slice().forEach(b => { b.hp = 1; b.invulnT = 0; b.state = 'idle'; });
