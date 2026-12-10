@@ -1189,8 +1189,8 @@ function buildFighter(def){
   chest.position.y = 0.495; chest.scale.set(1.05, 0.86, 0.72); chest.castShadow = true; hips.add(chest);
 
   /* --- neck + trapezius --- */
-  var neck = new THREE.Mesh(new THREE.CylinderGeometry(0.050, 0.064, 0.175, 14), skin);
-  neck.position.y = 0.615; neck.castShadow = true; hips.add(neck);
+  var neck = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.062, 0.17, 14), skin);
+  neck.position.y = 0.612; neck.castShadow = true; hips.add(neck);
   var traps = new THREE.Mesh(new THREE.SphereGeometry(0.132, 18, 12), clothMat(def.top, 0.8));
   traps.position.y = 0.552; traps.scale.set(1.0, 0.34, 0.62); hips.add(traps);
 
@@ -1200,7 +1200,7 @@ function buildFighter(def){
   collar.position.y = 0.578; hips.add(collar);
 
   /* ============================== HEAD ============================== */
-  var head = new THREE.Group(); head.position.y = 0.735; head.scale.setScalar(1.30); hips.add(head);
+  var head = new THREE.Group(); head.position.y = 0.735; head.scale.setScalar(1.21); hips.add(head);
   /* skull: cranium sphere + jaw wedge, human head is ~1/8 of stature, width 0.15 m */
   var skull = new THREE.Mesh(new THREE.SphereGeometry(0.087, 26, 22), skin);
   skull.scale.set(0.96, 1.16, 1.02); skull.position.y = 0.012; skull.castShadow = true; head.add(skull);
@@ -1309,7 +1309,7 @@ function buildFighter(def){
     [-1,1].forEach(function(sd){
       for(var w=0; w<3; w++){
         var wk = box(0.019, 0.0022, 0.0022, mat(0x2a1c18, 0.65));
-        wk.position.set(sd*0.062, -0.020 - w*0.011, 0.0765);
+        wk.position.set(sd*0.070, -0.026 - w*0.010, 0.0700);
         wk.rotation.z = sd * (0.24 - w*0.18);
         head.add(wk);
       }
