@@ -59,7 +59,7 @@
 
     <div class="g">
       <button class="btn primary" id="play-fs">⛶ ফুলস্ক্রিনে খেলো</button>
-      <button class="btn ghost" id="play-window">🪟 উইন্ডোতে খেলো</button>
+      <button class="btn ghost" id="play-window">🪟 নতুন ট্যাবে খেলো</button>
     </div>
     <div class="status" id="status"></div>
 
@@ -71,7 +71,7 @@
     </div>
 
     <div class="tips">
-      গেম আলাদা ট্যাবে খুলবে। ওখানে <kbd>Ctrl</kbd>+<kbd>F</kbd> বা ⛶ চেপেও ফুলস্ক্রিন টগল করা যায়।
+      গেমেই <kbd>Ctrl</kbd>+<kbd>F</kbd> বা ⛶ চেপে ফুলস্ক্রিন বন্ধ/চালু করতে পারবেন · <kbd>ESC</kbd> চাপলে ফুলস্ক্রিন থেকে বেরোবে
     </div>
   </div>
 
@@ -84,25 +84,25 @@
   function say(msg){ statusEl.textContent = msg || ''; }
 
   function launch(fullscreenFirst){
-    var w = null;
-    try{ w = window.open(GAME, '_blank', 'noopener'); }catch(e){}
-    if(!w){
-      say('পপ-আপ ব্লকড — Allow pop-ups করুন, অথবা সরাসরি index.html খুলুন।');
-      return;
-    }
-    if(!fullscreenFirst) { say('গেম নতুন ট্যাবে খোলা হয়েছে ✓'); return; }
+    /* same-tab navigation: no pop-up blocker, and index.html is then a TOP-LEVEL page,
+       which is exactly what the Fullscreen API requires. */
+    var target = GAME + (fullscreenFirst ? '?autofs=1' : '');
+    say(fullscreenFirst ? 'গেম খুলছে… স্ক্রিনে একবার ক্লিক করলেই ফুলস্ক্রিন ✓' : 'গেম খুলছে…');
+    setTimeout(function(){ window.location.href = target; }, 120);
+  }
 
-    /* focus the new tab, then start the game with auto-fullscreen intent.
-       The game retries requestFullscreen on the first user gesture (first click/key). */
+  function launchNewTab(){
+    var w = null;
+    try{ w = window.open(GAME + '?autofs=1', '_blank'); }catch(e){}
+    if(!w){ say('পপ-আপ ব্লকড — উপরের বড় বাটনটা ব্যবহার করুন।'); return; }
     try{ w.focus(); }catch(e){}
-    try{
-      w.location.href = GAME + '?autofs=1';
-    }catch(e){ /* cross-origin is not an issue for same-origin files */ }
-    say('গেম ফুলস্ক্রিন মোডে খুলছে… স্ক্রিনে একবার ক্লিক করলেই ফুলস্ক্রিন হয়ে যাবে ✓');
+    say('গেম নতুন ট্যাবে খোলা হয়েছে ✓');
   }
 
   document.getElementById('play-fs').addEventListener('click', function(){ launch(true); });
-  document.getElementById('play-window').addEventListener('click', function(){ launch(false); });
+  document.getElementById('play-window').addEventListener('click', function(){ launchNewTab(); });
+  /* friendly status if we came back from the game */
+  if(/(?:\?|&)back=1/.test(location.search)) say('গেম থেকে ফিরে এসেছো — আবার খেলো!');
 
   /* If somebody opened the launcher directly with the game already embedded elsewhere,
      pressing Enter/Space is the same as the primary action. */
