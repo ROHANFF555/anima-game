@@ -82,3 +82,15 @@ location = / { try_files /launcher.html =404; }
 ```
 
 `tools/watch-deploy.sh` ব্যবহার করলে স্ক্রিপ্ট শেষে `touch` করে ফাইল টাইমস্ট্যাম্প বদলায় — সাধারণ static সার্ভারেও নতুন ফাইল ধরা পড়ে।
+
+## 📌 বাস্তব অবস্থা (যাচাই করা)
+
+- **লাইভ:** https://anima-konoha-3d.vercel.app — রুট পেজে লঞ্চার দেখায়।
+- Vercel প্রজেক্ট: `anima-konoha-3d` (`prj_EnBtIDC4bFRBr9lagyOY0fQIubE1`), team `rohan-1afb`.
+- Vercel সেটিংস: framework `vite`, install `true`, build `mkdir -p dist; cp index.html dist/index.html`, output `dist`।
+- লঞ্চার প্রতিবার `raw.githubusercontent.com/ROHANFF555/anima-game/arena/2603c64a-anima-game/index.html`
+  (ফলব্যাক: jsDelivr) থেকে গেম টেনে `srcdoc` iframe-এ চালায় — তাই পুশ করা নতুন কোড রিফ্রেশেই পাওয়া যায়।
+- Vercel-এর গিট অটো-ডিপ্লয় চালু হয়নি: এই কানেক্টরে GitHub "Login Connection" নেই
+  (`Failed to link ROHANFF555/anima-game`), GitHub Pages API-ও 403 দেয়। তাই অটো-আপডেট আসছে
+  রানটাইম-ফেচ থেকে, ডিপ্লয়মেন্ট থেকে নয়।
+- লোকাল প্রিভিউ: `python3 tools/serve.py 8080` → `/` = লঞ্চার, `/index.html` = গেম।
