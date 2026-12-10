@@ -70,18 +70,26 @@ const THREEStub = {
   PerspectiveCamera: function() { return { aspect: 1.7, fov: 55, position: vec3(), lookAt() {}, updateProjectionMatrix() {} }; },
   Fog: function() { return {}; },
   AmbientLight: _lightCtor, HemisphereLight: _lightCtor, DirectionalLight: _lightCtor, PointLight: _lightCtor, SpotLight: _lightCtor,
+  PointLight: _lightCtor,
   CanvasTexture: function() { const t = { offset: { x: 0, y: 0 }, encoding: 0, wrapS: 0, wrapT: 0, needsUpdate: false, repeat: { set() {} }, clone() { return THREEStub.CanvasTexture(); } }; return t; },
   CubeTexture: function() { return { needsUpdate: false }; },
   EffectComposer: function() { return { addPass() {}, render() {}, setSize() {} }; },
   RenderPass: function() {}, UnrealBloomPass: function() {},
   MeshStandardMaterial: function(o) { return materialStub(o); },
+  MeshToonMaterial: function(o) { return materialStub(o); },
+  DataTexture: function(d) { return { image: d, minFilter: 0, magFilter: 0, needsUpdate: false, dispose() {} }; },
+  NearestFilter: 1006, RGBAFormat: 1023,
   MeshBasicMaterial: function(o) { return materialStub(o); },
   PointsMaterial: function(o) { return materialStub(o); },
   SpriteMaterial: function(o) { return materialStub(o); },
+  ShaderMaterial: function(o) { const m = materialStub(o); m.uniforms = o && o.uniforms || {}; return m; },
+  ShaderPass: function() { return { render() {}, setSize() {}, enabled: true, uniforms: {} }; },
   BoxGeometry: geoStub, PlaneGeometry: geoStub, CircleGeometry: geoStub, SphereGeometry: geoStub,
-  CylinderGeometry: geoStub, ConeGeometry: geoStub, TorusGeometry: geoStub, RingGeometry: geoStub, BufferGeometry: geoStub,
+  CylinderGeometry: geoStub, ConeGeometry: geoStub, DodecahedronGeometry: geoStub, TorusGeometry: geoStub, RingGeometry: geoStub, BufferGeometry: geoStub,
   BufferAttribute: function(arr) { return { array: arr, needsUpdate: false, itemSize: 3 }; },
   Points: _pointsCtor, Mesh: _meshCtor, Group: meshStub, Sprite: _spriteCtor,
+  Object3D: function() { return { position: vec3(), rotation: vec3(), scale: vec3(), updateMatrix() {} }; },
+  InstancedMesh: function(g, m, n) { const o = meshStub(g, m); o.count = n; o.setMatrixAt = function() {}; o.instanceMatrix = { needsUpdate: false }; return o; },
   Clock: function() { return { getDelta() { return 0.016; } }; }
 };
 
@@ -96,7 +104,7 @@ function ctxStub() {
 }
 const elements = {};
 function makeEl(id) {
-  return { id, style: {}, textContent: '', innerHTML: '', offsetWidth: 0, width: 150, height: 150,
+  return { id, style: { setProperty() {} }, textContent: '', innerHTML: '', offsetWidth: 0, width: 150, height: 150,
     classList: { add() {}, remove() {}, toggle() {} }, _handlers: {},
     addEventListener(t, fn) { (this._handlers[t] = this._handlers[t] || []).push(fn); },
     setPointerCapture() {}, appendChild() {}, remove() {}, setAttribute() {}, querySelectorAll() { return []; },
