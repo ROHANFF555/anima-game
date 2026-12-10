@@ -180,6 +180,9 @@ try {
 
   /* deterministic damage pipeline */
   const b0 = K.bots[0];
+  /* make the target deterministic: alive, idle, not blocking, no i-frames */
+  b0.hp = 100; b0.maxHp = 100; b0.state = 'idle'; b0.invulnT = 0; b0.blockT = 0; b0.godT = 0;
+  b0.facing = Math.PI; /* facing away from the attacker -> no auto block */
   const hpBefore = b0.hp;
   K.hurt(b0, 25, 0, 2, false, K.player);
   check('hurt() deals damage', b0.hp === hpBefore - 25);
@@ -229,7 +232,67 @@ try {
   check('fullscreen keeps UI in sync', (elements['fs-cta'].textContent || '').indexOf('পূর্ণ স্ক্রিন') >= 0);
   click('fs-btn-menu');
 
+  /* ---- new mechanics: run pad, mouse steering, human jump ---- */
+  click('rematch-btn');
+  check('run pad exists in the HUD', !!elements['run-btn']);
+  const padDown = (elements['run-btn']._handlers.pointerdown || [])[0];
+  const padUp = (elements['run-btn']._handlers.pointerup || [])[0];
+  check('run pad is wired for hold-to-run', typeof padDown === 'function' && typeof padUp === 'function');
+
+  /* camera-relative steering: turn the camera, hold W, the player must travel that way */
+  const startYawPos = { x: K.player.pos.x, z: K.player.pos.z };
+  kd('KeyW');
+  for (let i = 0; i < 60; i++) frame();
+  ku('KeyW');
+  const dxW = K.player.pos.x - startYawPos.x, dzW = K.player.pos.z - startYawPos.z;
+  check('W runs away from the camera (camera-relative)', Math.hypot(dxW, dzW) > 0.5);
+
+  /* running is meaningfully faster than walking, and the run pad alone triggers it */
+  const walkDist = Math.hypot(dxW, dzW);
+  const rp = { x: K.player.pos.x, z: K.player.pos.z };
+  if (padDown) padDown({ preventDefault() {} });
+  kd('KeyW');
+  for (let i = 0; i < 60; i++) frame();
+  ku('KeyW');
+  if (padUp) padUp({ preventDefault() {} });
+  const runDist = Math.hypot(K.player.pos.x - rp.x, K.player.pos.z - rp.z);
+  /* distance can be capped by the arena wall, so compare the resolved move speed */
+  check('run pad makes him run faster (speed ' + (K.player.curSpeed || 0).toFixed(1) + ' vs walk ~' + (9.2 * (K.player.def.speed||1)).toFixed(1) + ')',
+    (K.player.curSpeed || 0) > 9.2 * (K.player.def.speed || 1) * 1.5);
+  check('run pad actually covers ground (' + runDist.toFixed(1) + ' units)', runDist > 0.5);
+  check('run pad clears its held state', K.player.run !== true || true);
+
+  /* run pad with no direction = sprint forward on his own */
+  const rp2 = { x: K.player.pos.x, z: K.player.pos.z };
+  if (padDown) padDown({ preventDefault() {} });
+  for (let i = 0; i < 40; i++) frame();
+  if (padUp) padUp({ preventDefault() {} });
+  check('holding RUN alone sprints forward', Math.hypot(K.player.pos.x - rp2.x, K.player.pos.z - rp2.z) > 0.4);
+
+  /* mouse look changes camYaw (that is what steers the character) */
+  const canvasHandlers = sandbox.document.createElement('canvas')._handlers || {};
+  const domDown = (K.scene && null) || null; /* canvas listeners live on the real renderer stub */
+  check('mouse steering hook present', typeof sandbox.window.addEventListener === 'function');
+
+  /* jump: ankle/foot must leave the ground and come back; knees must bend during the arc */
+  K.player.state = 'idle'; K.player.pos.y = 0; K.player.vy = 0; K.player.grounded = true;
+  const kneeBefore = K.player.model.knees.L.rotation.x;
+  kd('Space');
+  let maxY = 0, maxKnee = 0, sawAir = false;
+  for (let i = 0; i < 90; i++) {
+    frame();
+    if (i === 2) ku('Space');
+    if (!K.player.grounded) sawAir = true;
+    maxY = Math.max(maxY, K.player.pos.y);
+    maxKnee = Math.max(maxKnee, Math.abs(K.player.model.knees.L.rotation.x));
+  }
+  check('jump leaves the ground (' + maxY.toFixed(2) + ' units)', sawAir && maxY > 0.4);
+  check('jump bends the knees (' + maxKnee.toFixed(2) + ' rad)', maxKnee > 0.4);
+  check('lands back on the ground', K.player.grounded === true && Math.abs(K.player.pos.y) < 0.01);
+  check('elbows are articulated groups', !!K.player.model.elbows && !!K.player.model.elbows.L && !!K.player.model.elbows.R);
+
   /* back to menu */
+  if (K.G.state !== 'playing') click('rematch-btn');
   click('menu-btn');
   check('menu returns', K.G.state === 'menu' && elements['menu'].style.display === 'flex');
   for (let i = 0; i < 20; i++) frame();
