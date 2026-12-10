@@ -105,4 +105,4 @@ location = / { try_files /launcher.html =404; }
 | জুম | মাউস হুইল (`CAM_DIST` ২.৬–১১) |
 | লাফ | `Space` / ␣ বাটন — anticipation crouch → takeoff → apex tuck → land absorb (ক্যাপশন নয়, আসল ৪ ফেজ) |
 
-যাচাই: `node tests/konoha-test.js` → ৩৮ চেক (রান স্পিড, ক্যামেরা-রিলেটিভ মুভমেন্ট, জাম্প হাইট, হাঁটু বাঁকানো, 착지)।
+যাচাই: `node tests/konoha-test.js` → ৩৮ চেক (রান স্পিড, ক্যামেরা-রিলেটিভ মুভমেন্ট, জাম্প হাইট, হাঁটু বাঁকানো, অবতরণ)।
