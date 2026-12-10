@@ -1570,7 +1570,7 @@ function spawnProjectile(owner, speed, color, size, dmg){
   /* orbiting energy ring */
   var eRing = new THREE.Mesh(new THREE.RingGeometry(size*1.25, size*1.6, 18), new THREE.MeshBasicMaterial({ color:new THREE.Color(color).multiplyScalar(1.6), transparent:true, opacity:0.75, blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide }));
   mesh.add(eRing); mesh.userData.ring = eRing;
-  mesh.position.set(owner.pos.x + Math.sin(owner.facing)*0.8, 1.25, owner.pos.z + Math.cos(owner.facing)*0.8);
+  mesh.position.set(owner.pos.x + Math.sin(owner.facing)*0.75, 1.15, owner.pos.z + Math.cos(owner.facing)*0.75);
   scene.add(mesh);
   var dirX = Math.sin(owner.facing), dirZ = Math.cos(owner.facing);
   projectiles.push({ mesh:mesh, vx:dirX*speed, vz:dirZ*speed, dmg:dmg, owner:owner, life:2.4, size:size, trailT:0 });
@@ -1596,7 +1596,7 @@ function makeCombatant(defKey, x, z, isPlayer){
   model.group.position.set(x, 0, z);
   if(!isPlayer){
     var marker = new THREE.Sprite(new THREE.SpriteMaterial({ map:glowTex, color:0xff4d4d, transparent:true, opacity:0.95, blending:THREE.AdditiveBlending, depthWrite:false }));
-    marker.position.y = 2.15; marker.scale.set(0.34, 0.34, 1);
+    marker.position.y = 2.02; marker.scale.set(0.26, 0.26, 1);
     model.group.add(marker);
     model.marker = marker;
   }
@@ -1673,7 +1673,7 @@ function hurt(t, dmg, dirAngle, kb, heavy, attacker){
   t.hp = Math.max(0, t.hp - final);
   t.ki = Math.min(MAXKI, t.ki + 5);
   if(attacker){ attacker.ki = Math.min(MAXKI, attacker.ki + 9); attacker.combo++; attacker.comboT = 1.4; }
-  spawnBurst(t.pos.x, 1.25, t.pos.z, blocking ? 0x7df9ff : (heavy?0xffaa33:0xffd93b), blocking?12:22, heavy?5:3.2);
+  spawnBurst(t.pos.x, 1.15, t.pos.z, blocking ? 0x7df9ff : (heavy?0xffaa33:0xffd93b), blocking?12:22, heavy?5:3.2);
   if(!blocking && heavy) spawnShockwave(t.pos.x, t.pos.z, 0xffc861, 2.6, 0.45);
   if(blocking){ sfx.block(); spawnDmgText(t, 'ব্লক', 'block'); G.shake = Math.max(G.shake, 0.05); }
   else {
@@ -2278,7 +2278,7 @@ function updateScreenFx(dt, t){
   if(elSpeed) elSpeed.classList.toggle('on', rushing);
 }
 function spawnDmgText(fighter, text, cls){
-  var v = new THREE.Vector3(fighter.pos.x, (fighter.pos.y||0) + 2.15, fighter.pos.z).project(camera);
+  var v = new THREE.Vector3(fighter.pos.x, (fighter.pos.y||0) + 2.02, fighter.pos.z).project(camera);
   var el = document.createElement('div');
   el.className = 'dmg ' + (cls||'');
   el.textContent = text;
