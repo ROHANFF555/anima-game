@@ -1834,7 +1834,7 @@ function aiControl(b, dt){
 
 /* ============================== SHARED UPDATE ============================== */
 var player = null, bots = [];
-var camYaw = Math.PI, camPitch = 0.33, CAM_DIST = 5.2;
+var camYaw = Math.PI, camPitch = 0.26, CAM_DIST = 4.4;
 
 function allCombatants(){ return player ? [player].concat(bots) : bots.slice(); }
 
@@ -2164,19 +2164,21 @@ function updateFighterAnim(c, dt, t, moveLen, running, sprinting){
 
     /* LEGS — extended at push-off, knees tuck to the chest at the apex, reach down to land */
     var tuck = Math.min(1, hang + up*0.6) * (1 - falling*0.9);
-    L(m.legL, -1.05*tuck, 0.03, 3.4);
-    L(m.legR, -0.55*tuck + 0.12, -0.03, 3.4);
-    KB('L', 1.75*tuck + 0.35*falling + 0.06);
-    KB('R', 1.35*tuck + 0.18*falling + 0.06);
+    L(m.legL, -1.45*tuck, 0.10, 3.6);
+    L(m.legR, -1.20*tuck + 0.16, -0.10, 3.6);
+    KB('L', 2.05*tuck + 0.35*falling + 0.06);
+    KB('R', 1.70*tuck + 0.18*falling + 0.06);
 
     /* ARMS — sweep up in front, elbows bent at the apex, open out on the way down */
-    /* the arms drive the jump: swung up hard at takeoff, elbows folded at the apex */
-    var armUp = -1.55*Math.min(1, up + tuck*0.85)*(1 - falling*0.55) - 0.30*falling;
+    /* the arms drive the jump: they swing UP past the shoulder at push-off,
+       then settle with folded elbows at the apex, then open out for the landing */
+    var armUp = -2.15*up - 0.60*hang*(1-falling) - 0.06*falling;
     var armOut = 0.22 + 0.45*falling + 0.06*tuck;
     L(m.armL, armUp, -armOut, 3.0);
     L(m.armR, armUp, armOut, 3.0);
-    EB('L', -(0.35 + 1.15*tuck), -0.12);
-    EB('R', -(0.35 + 1.15*tuck), 0.12);
+    /* tucked knees travel toward the chest, feet come up behind */
+    EB('L', -(0.40 + 1.55*tuck + 0.85*up), -0.12);
+    EB('R', -(0.40 + 1.55*tuck + 0.85*up), 0.12);
     m.hips.position.y = 0.90 + 0.03*up;
   } else {
     /* standing / running: knees bend a little, elbows keep a natural bend */
@@ -2210,14 +2212,14 @@ function updateCamera(dt, t){
   if(G.state === 'menu'){
     var a = t*0.14;
     camera.position.set(Math.sin(a)*10.5, 4.4 + Math.sin(t*0.3)*0.5, Math.cos(a)*10.5 + 2);
-    camera.lookAt(0, 1.6, -3);
+    camera.lookAt(0, 1.2, -3);
     return;
   }
   var cp = Math.cos(camPitch), sp = Math.sin(camPitch);
   var dist = CAM_DIST - (G.zoomPunch||0);
   var targetX = anchor.x - Math.sin(camYaw)*dist*cp;
   var targetZ = anchor.z - Math.cos(camYaw)*dist*cp;
-  var targetY = (anchor.y||0) + sp*dist + 1.1;
+  var targetY = (anchor.y||0) + sp*dist + 0.95;
   var k = Math.min(1, dt*5.5);
   camera.position.x += (targetX - camera.position.x)*k;
   camera.position.y += (targetY - camera.position.y)*k;
@@ -2235,7 +2237,7 @@ function updateCamera(dt, t){
   var swayX = Math.sin(t*0.53)*0.06 + Math.sin(t*1.31)*0.025;
   var swayY = Math.sin(t*0.71 + 1.2)*0.05;
   camera.position.x += swayX; camera.position.y += swayY;
-  camera.lookAt(anchor.x + swayX*0.3, (anchor.y||0) + 1.35 + swayY*0.2, anchor.z);
+  camera.lookAt(anchor.x + swayX*0.3, (anchor.y||0) + 1.02 + swayY*0.2, anchor.z);
   /* dynamic FOV: widen on dash / ultimate for a sense of speed, ease back after */
   var fovTarget = 55;
   if(player){
