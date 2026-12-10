@@ -112,6 +112,9 @@
     background:radial-gradient(circle at 35% 30%, rgba(255,200,60,.8), rgba(150,80,10,.85));
     box-shadow:0 0 26px rgba(255,180,50,.6), inset 0 0 16px rgba(0,0,0,.4); }
   @media (max-height:640px){ .run-pad { width:68px; height:68px; bottom:150px; left:22px; font-size:20px; } }
+  /* desktop: no joystick, so the run pad drops to the corner where a mouse expects it */
+  body.no-touch .run-pad { left:22px; bottom:22px; width:92px; height:92px; }
+  body.no-touch .run-pad .sub { font-size:12px; }
   .tbtn .sub { font-size:8px; font-family:'Hind Siliguri'; font-weight:600; opacity:.8; }
 
   /* ---------- Overlays ---------- */
@@ -241,7 +244,7 @@
 
   <div id="controls">
     <div id="joy"><div id="joy-knob"></div></div>
-    <div class="run-pad" id="run-btn" title="চেপে ধরলে দৌড়াবে (Shift)">🏃<span class="sub">দৌড়</span></div>
+    <div class="run-pad" id="run-btn" title="চেপে ধরো / Shift ধরে রাখো — দৌড়াবে">🏃<span class="sub">দৌড়</span></div>
     <div class="tbtns">
       <div class="trow">
         <div class="tbtn small" data-k="ult">R<span class="sub">আল্ট</span></div>
@@ -2613,10 +2616,12 @@ function startGame(){
   document.getElementById('p-portrait').textContent = player.def.emoji;
   document.body.classList.add('in-fight');
   hud.style.display = 'block';
+  document.body.classList.toggle('no-touch', !isTouchDevice);
   var _joinA = document.getElementById('joy');
   var _runA = document.getElementById('run-btn');
-  if(_joinA) _joinA.style.display = isTouchDevice ? '' : 'none';
-  if(_runA) _runA.style.display = isTouchDevice ? '' : 'none';
+  if(_joinA) _joinA.style.display = isTouchDevice ? '' : 'none';   /* joystick: touch only */
+  /* the RUN pad is shown everywhere — mouse users hold it exactly like Shift */
+  if(_runA) _runA.style.display = '';
   document.getElementById('controls').style.display = 'block';
   document.getElementById('menu').style.display = 'none';
   document.getElementById('endpanel').style.display = 'none';

@@ -173,6 +173,7 @@ try {
     if (r < 0.12) { const k = ALL[Math.floor(Math.random() * ALL.length)]; if (!held.has(k)) { held.add(k); kd(k); } }
     else if (r < 0.17 && held.size) { const a = [...held]; const k = a[Math.floor(Math.random() * a.length)]; held.delete(k); ku(k); }
     if (r < 0.008 && held.size) { held.forEach(ku); held.clear(); }
+    K.player.hp = 120; K.player.invulnT = 1;   /* the sim must not decide the match outcome */
     frame();
   }
   held.forEach(ku); held.clear();
